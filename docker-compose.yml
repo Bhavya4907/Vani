@@ -1,0 +1,31 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:////app/data/voice_attendance.db
+      - WHISPER_MODEL_SIZE=base
+      - PRELOAD_SPEECHBRAIN=true
+    volumes:
+      - voice_models:/app/pretrained_models
+      - voice_hf_cache:/root/.cache/huggingface
+      - voice_uploads:/app/uploads
+      - voice_db:/app/data
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  voice_models:
+  voice_hf_cache:
+  voice_uploads:
+  voice_db:
